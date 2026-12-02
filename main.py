@@ -63,30 +63,34 @@ def save_results(statistics, output_path):
 
     print(f"\nRisultati salvati in: {output_path}")
 
-if __name__ == "__main__":
+def main():
+    from analysis import calculate_statistics
+    from analysis import station_with_most_exceedances
 
-    statistics = [
-        {
-            "station": "S01",
-            "mean_pm10": 50.0,
-            "n_exceedances": 2,
-            "mean_excess": 6.0
-        },
-        {
-            "station": "S02",
-            "mean_pm10": 58.0,
-            "n_exceedances": 3,
-            "mean_excess": 15.0
-        },
-        {
-            "station": "S03",
-            "mean_pm10": 40.0,
-            "n_exceedances": 0,
-            "mean_excess": 0.0
-        }
-    ]
+    print("Monitoraggio della qualita dell'aria")
 
-    best_station = "S02"
+    file_path = input("Percorso del file CSV: ").strip()
+
+    data = read_data(file_path)
+
+    start_date = input("Data iniziale (YYYY-MM-DD, facoltativa): ").strip()
+    end_date = input("Data finale (YYYY-MM-DD, facoltativa): ").strip()
+
+    filtered_data = filter_data(data, start_date, end_date)
+
+    if not filtered_data:
+        print("Nessuna misurazione nell'intervallo selezionato.")
+        return
+
+    statistics = calculate_statistics(filtered_data, threshold=50)
+
+    best_station = station_with_most_exceedances(statistics)
 
     print_results(statistics, best_station)
-    save_results(statistics, "test_output.csv")
+
+    output_path = input("\nPercorso del file di output: ").strip()
+
+    save_results(statistics, output_path)
+
+if __name__ == "__main__":
+    main()
